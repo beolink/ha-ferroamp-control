@@ -19,7 +19,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.loader import async_get_integration
 
 from . import mqtt_control
-from .const import DOMAIN
+from .const import DOMAIN, ISSUE_MEASUREMENT
 from .runtime import FerroampControlRuntime
 from .stats import async_setup_stats, async_stop_stats
 from .stats_extra import ErrorCounter, build_extra
@@ -134,6 +134,26 @@ async def _async_subscribe_answers(hass: HomeAssistant, entry: ConfigEntry,
                             "will not be shown until the entry is reloaded", topic, err)
             continue
         entry.async_on_unload(unsub)
+
+    @callback
+    def _on_ehub(msg) -> None:
+        from homeassistant.util import dt as dt_util
+
+        runtime.handle_ehub(msg.payload, dt_util.utcnow())
+
+    topic = mqtt_control.ehub_topic(runtime.base_topic)
+    try:
+        entry.async_on_unload(await mqtt.async_subscribe(hass, topic, _on_ehub, qos=0))
+    except Exception as err:  # noqa: BLE001 — HomeAssistantError when MQTT is not ready
+        _LOGGER.warning("Could not subscribe to %s (%s); measurement mode will not be "
+                        "seen until the entry is reloaded", topic, err)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """A removed entry takes its measurement mode issue with it."""
+    from homeassistant.helpers import issue_registry as ir
+
+    ir.async_delete_issue(hass, DOMAIN, f"{ISSUE_MEASUREMENT}_{entry.entry_id}")
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

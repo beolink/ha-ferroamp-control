@@ -9,10 +9,12 @@
           "base_topic": "Ferroamp ExtAPI MQTT base topic (commands go to BASE/control/request)",
           "max_charge_w": "Max charge power (W)",
           "max_discharge_w": "Max discharge power (W)",
-          "send_statistics": "Send anonymous usage statistics"
+          "send_statistics": "Send anonymous usage statistics",
+          "measurement_watch": "Raise a Repairs issue when the hub stops in measurement mode"
         },
         "data_description": {
-          "send_statistics": "One report per day to {endpoint}: driver version, Home Assistant version and installation type, the country you configured in Home Assistant, an approximate position rounded to about 11 km, the battery power the driver is allowed to command, whether control is enabled and in use, whether the grid limit is used, and how many commands the hub refused since the last report. No power readings, no energy, no time series. Never a name, an address, an exact position, a serial number, an MQTT topic or an entity name, and your IP address is not stored. Switching this off also erases what has already been sent. The full list: {privacy_url} It also sends a hash that links the beolink plugins running on the same Home Assistant, how many warnings and errors the integration logged since the previous report, and whether it is running or waiting to start again, never the messages themselves or the reason."
+          "send_statistics": "One report per day to {endpoint}: driver version, Home Assistant version and installation type, the country you configured in Home Assistant, an approximate position rounded to about 11 km, the battery power the driver is allowed to command, whether control is enabled and in use, whether the grid limit is used, and how many commands the hub refused since the last report. No power readings, no energy, no time series. Never a name, an address, an exact position, a serial number, an MQTT topic or an entity name, and your IP address is not stored. Switching this off also erases what has already been sent. The full list: {privacy_url} It also sends a hash that links the beolink plugins running on the same Home Assistant, how many warnings and errors the integration logged since the previous report, and whether it is running or waiting to start again, never the messages themselves or the reason.",
+          "measurement_watch": "Only for an EnergyHub with the known Ferroamp fault that stops it in measurement mode (Mätläge) by itself now and then. The hub's own state tells it (binary_sensor.PREFIX_measurement_mode); after five minutes in measurement mode a Repairs issue asks you to start the system again in the Ferroamp portal or app."
         }
       }
     },
@@ -29,12 +31,20 @@
           "base_topic": "Ferroamp ExtAPI MQTT base topic",
           "max_charge_w": "Max charge power (W)",
           "max_discharge_w": "Max discharge power (W)",
-          "send_statistics": "Send anonymous usage statistics"
+          "send_statistics": "Send anonymous usage statistics",
+          "measurement_watch": "Raise a Repairs issue when the hub stops in measurement mode"
         },
         "data_description": {
-          "send_statistics": "One report per day to {endpoint}: driver version, Home Assistant version and installation type, the country you configured in Home Assistant, an approximate position rounded to about 11 km, the battery power the driver is allowed to command, whether control is enabled and in use, whether the grid limit is used, and how many commands the hub refused since the last report. No power readings, no energy, no time series. Never a name, an address, an exact position, a serial number, an MQTT topic or an entity name, and your IP address is not stored. Switching this off also erases what has already been sent. The full list: {privacy_url} It also sends a hash that links the beolink plugins running on the same Home Assistant, how many warnings and errors the integration logged since the previous report, and whether it is running or waiting to start again, never the messages themselves or the reason."
+          "send_statistics": "One report per day to {endpoint}: driver version, Home Assistant version and installation type, the country you configured in Home Assistant, an approximate position rounded to about 11 km, the battery power the driver is allowed to command, whether control is enabled and in use, whether the grid limit is used, and how many commands the hub refused since the last report. No power readings, no energy, no time series. Never a name, an address, an exact position, a serial number, an MQTT topic or an entity name, and your IP address is not stored. Switching this off also erases what has already been sent. The full list: {privacy_url} It also sends a hash that links the beolink plugins running on the same Home Assistant, how many warnings and errors the integration logged since the previous report, and whether it is running or waiting to start again, never the messages themselves or the reason.",
+          "measurement_watch": "Only for an EnergyHub with the known Ferroamp fault that stops it in measurement mode (Mätläge) by itself now and then. The hub's own state tells it (binary_sensor.PREFIX_measurement_mode); after five minutes in measurement mode a Repairs issue asks you to start the system again in the Ferroamp portal or app."
         }
       }
+    }
+  },
+  "issues": {
+    "measurement_mode": {
+      "title": "The Ferroamp hub stands in measurement mode",
+      "description": "Since {since} the EnergyHub has stood in measurement mode (Driftläge: Mätläge in the Ferroamp portal): it only measures, and the battery and the solar do nothing the owner or EMS asks of them. Some EnergyHubs stop like this by themselves now and then. Start the system again in the Ferroamp portal or app, so that it reads Körläge (running). This issue goes away by itself once the hub reports running again."
     }
   }
 }

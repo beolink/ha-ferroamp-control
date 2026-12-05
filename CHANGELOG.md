@@ -4,6 +4,29 @@ All notable changes to Ferroamp Control are documented here. Versions follow
 [Semantic Versioning](https://semver.org/); the release workflow takes the
 notes for a tag from the matching `## [x.y.z]` section.
 
+## [0.4.0] - 2026-12-05
+
+### Added
+- **Measurement mode.** Some EnergyHubs stop by themselves now and then: the
+  Ferroamp portal's Driftläge reads Mätläge instead of Körläge, the hub only
+  measures, and the battery and the solar do nothing the owner or EMS asks of
+  them until the system is started again. The driver now also listens to the
+  hub's own data (`<base>/data/ehub`), whose `state` read 0 through four hours
+  in Mätläge on a live system and 4097 to 4101 while it ran.
+  `binary_sensor.<prefix>_measurement_mode` (a problem) is on while it reads 0,
+  with since when and the raw state as attributes; it is written only when it
+  changes, not on every message.
+- With *Raise a Repairs issue when the hub stops in measurement mode* ticked
+  under Configure (off by default: only some EnergyHubs have this fault), five
+  minutes in measurement mode raise a Repairs issue asking the owner to start
+  the system again in the Ferroamp portal or app. It goes away by itself once
+  the hub reports running. The ExtAPI has no command to start the system, so
+  the driver does not try.
+
+### Fixed
+- A Swedish setting text no longer holds `<bas>`, which hassfest now refuses as
+  markup.
+
 ## [0.3.7] - 2026-11-22
 
 ### Fixed

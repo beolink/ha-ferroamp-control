@@ -6,13 +6,15 @@
         "description": "Skrivbar styrning av Ferroamp EnergyHub via lokala MQTT ExtAPI. Prefixet måste matcha det EMS styr (standard 'ferroamp'). Styrning är AV tills du slår på reglaget 'Ferroamp control enabled'.",
         "data": {
           "prefix": "Entitetsprefix (måste matcha EMS)",
-          "base_topic": "Ferroamp ExtAPI MQTT-bastopic (kommandon skickas till <bas>/control/request)",
+          "base_topic": "Ferroamp ExtAPI MQTT-bastopic (kommandon skickas till BAS/control/request)",
           "max_charge_w": "Max laddeffekt (W)",
           "max_discharge_w": "Max urladdningseffekt (W)",
-          "send_statistics": "Skicka anonym användningsstatistik"
+          "send_statistics": "Skicka anonym användningsstatistik",
+          "measurement_watch": "Larma under Reparationer när hubben stannar i mätläge"
         },
         "data_description": {
-          "send_statistics": "En rapport per dygn till {endpoint}: drivrutinens version, Home Assistant-version och installationstyp, landet du ställt in i Home Assistant, en ungefärlig plats avrundad till cirka 11 km, den batterieffekt drivrutinen får styra, om styrning är påslagen och använd, om nätgränsen används, och hur många kommandon huben avvisade sedan förra rapporten. Inga effektvärden, ingen energi, inga tidsserier. Aldrig namn, adress, exakt position, serienummer, MQTT-topic eller entitetsnamn, och din IP-adress sparas inte. Stänger du av den raderas också det som redan skickats. Hela listan: {privacy_url} Dessutom skickas en hash som knyter ihop beolinks plugin på samma Home Assistant, hur många varningar och fel integrationen loggat sedan förra rapporten, och om den är igång eller väntar på att starta igen, aldrig själva meddelandena eller skälet."
+          "send_statistics": "En rapport per dygn till {endpoint}: drivrutinens version, Home Assistant-version och installationstyp, landet du ställt in i Home Assistant, en ungefärlig plats avrundad till cirka 11 km, den batterieffekt drivrutinen får styra, om styrning är påslagen och använd, om nätgränsen används, och hur många kommandon huben avvisade sedan förra rapporten. Inga effektvärden, ingen energi, inga tidsserier. Aldrig namn, adress, exakt position, serienummer, MQTT-topic eller entitetsnamn, och din IP-adress sparas inte. Stänger du av den raderas också det som redan skickats. Hela listan: {privacy_url} Dessutom skickas en hash som knyter ihop beolinks plugin på samma Home Assistant, hur många varningar och fel integrationen loggat sedan förra rapporten, och om den är igång eller väntar på att starta igen, aldrig själva meddelandena eller skälet.",
+          "measurement_watch": "Bara för en EnergyHub med det kända Ferroampfelet som ibland stannar den i mätläge av sig själv. Hubbens eget tillstånd visar det (binary_sensor.PREFIX_measurement_mode); efter fem minuter i mätläge ber ett larm under Reparationer dig starta anläggningen igen i Ferroamps portal eller app."
         }
       }
     },
@@ -29,12 +31,20 @@
           "base_topic": "Ferroamp ExtAPI MQTT-bastopic",
           "max_charge_w": "Max laddeffekt (W)",
           "max_discharge_w": "Max urladdningseffekt (W)",
-          "send_statistics": "Skicka anonym användningsstatistik"
+          "send_statistics": "Skicka anonym användningsstatistik",
+          "measurement_watch": "Larma under Reparationer när hubben stannar i mätläge"
         },
         "data_description": {
-          "send_statistics": "En rapport per dygn till {endpoint}: drivrutinens version, Home Assistant-version och installationstyp, landet du ställt in i Home Assistant, en ungefärlig plats avrundad till cirka 11 km, den batterieffekt drivrutinen får styra, om styrning är påslagen och använd, om nätgränsen används, och hur många kommandon huben avvisade sedan förra rapporten. Inga effektvärden, ingen energi, inga tidsserier. Aldrig namn, adress, exakt position, serienummer, MQTT-topic eller entitetsnamn, och din IP-adress sparas inte. Stänger du av den raderas också det som redan skickats. Hela listan: {privacy_url} Dessutom skickas en hash som knyter ihop beolinks plugin på samma Home Assistant, hur många varningar och fel integrationen loggat sedan förra rapporten, och om den är igång eller väntar på att starta igen, aldrig själva meddelandena eller skälet."
+          "send_statistics": "En rapport per dygn till {endpoint}: drivrutinens version, Home Assistant-version och installationstyp, landet du ställt in i Home Assistant, en ungefärlig plats avrundad till cirka 11 km, den batterieffekt drivrutinen får styra, om styrning är påslagen och använd, om nätgränsen används, och hur många kommandon huben avvisade sedan förra rapporten. Inga effektvärden, ingen energi, inga tidsserier. Aldrig namn, adress, exakt position, serienummer, MQTT-topic eller entitetsnamn, och din IP-adress sparas inte. Stänger du av den raderas också det som redan skickats. Hela listan: {privacy_url} Dessutom skickas en hash som knyter ihop beolinks plugin på samma Home Assistant, hur många varningar och fel integrationen loggat sedan förra rapporten, och om den är igång eller väntar på att starta igen, aldrig själva meddelandena eller skälet.",
+          "measurement_watch": "Bara för en EnergyHub med det kända Ferroampfelet som ibland stannar den i mätläge av sig själv. Hubbens eget tillstånd visar det (binary_sensor.PREFIX_measurement_mode); efter fem minuter i mätläge ber ett larm under Reparationer dig starta anläggningen igen i Ferroamps portal eller app."
         }
       }
+    }
+  },
+  "issues": {
+    "measurement_mode": {
+      "title": "Ferroamphubben står i mätläge",
+      "description": "Sedan {since} står EnergyHubben i mätläge (Driftläge: Mätläge i Ferroamps portal): den bara mäter, och batteriet och solcellerna gör inget av det ägaren eller EMS ber om. Vissa EnergyHubbar stannar så av sig själva ibland. Starta anläggningen igen i Ferroamps portal eller app, så att den står i Körläge. Larmet försvinner av sig självt när hubben rapporterar att den kör igen."
     }
   }
 }

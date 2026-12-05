@@ -23,7 +23,7 @@ from .const import (
     DEFAULT_PREFIX,
     DOMAIN,
 )
-from .const import CONF_SEND_STATISTICS
+from .const import CONF_MEASUREMENT_WATCH, CONF_SEND_STATISTICS, DEFAULT_MEASUREMENT_WATCH
 
 
 # hassfest rejects URLs in strings.json, so the addresses travel as
@@ -49,6 +49,8 @@ def _schema(cur: dict) -> vol.Schema:
         vol.Required(CONF_MAX_CHARGE_W, default=cur.get(CONF_MAX_CHARGE_W, DEFAULT_MAX_W)): _power(),
         vol.Required(CONF_MAX_DISCHARGE_W, default=cur.get(CONF_MAX_DISCHARGE_W, DEFAULT_MAX_W)): _power(),
         vol.Optional(CONF_SEND_STATISTICS, default=cur.get(CONF_SEND_STATISTICS, True)): bool,
+        vol.Optional(CONF_MEASUREMENT_WATCH,
+                     default=bool(cur.get(CONF_MEASUREMENT_WATCH, DEFAULT_MEASUREMENT_WATCH))): bool,
     })
 
 

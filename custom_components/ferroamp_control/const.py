@@ -44,3 +44,9 @@ REFRESH_OFFSET_S = 30.0
 # Must match OPTION_KEY in stats.py. Kept here so config_flow can build its
 # schema without importing stats.py, which pulls in Home Assistant.
 CONF_SEND_STATISTICS = "send_statistics"
+
+# The measurement mode issue (hub_state.py): off by default, since only some
+# EnergyHubs stop in measurement mode by themselves.
+CONF_MEASUREMENT_WATCH = "measurement_watch"
+DEFAULT_MEASUREMENT_WATCH = False
+ISSUE_MEASUREMENT = "measurement_mode"

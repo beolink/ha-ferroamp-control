@@ -45,6 +45,7 @@ this driver *alongside* it. This driver provides only the writable surface.
 | `number.ferroamp_grid_power_limit` | W, advisory peak cap (peak shaving realised via setpoint) |
 | `sensor.ferroamp_last_command` | `idle` / `pending` / `ack` / `nak`: the hub's answer to the latest command, with `last_command` (and in it `refreshed_at` once the command has been sent again), `last_ack`, `last_nak`, `last_result` as attributes |
 | `binary_sensor.ferroamp_following` | on = the hub acknowledged the latest command, off = it refused it (NAK); EMS raises a Repairs issue after two ticks of NAK |
+| `binary_sensor.ferroamp_measurement_mode` | a problem while the hub stands stopped in measurement mode (the portal's Driftläge: Mätläge), read from its own `data/ehub` state (0); optional Repairs issue after five minutes, off by default |
 
 Telemetry sensors (`sensor.ferroamp_soc`, `_battery_power`, `_grid_power`,
 `_solar_power`, `_battery_capacity`) are consumed by EMS directly from the

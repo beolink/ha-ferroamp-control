@@ -12,14 +12,19 @@ from homeassistant.core import HomeAssistant
 
 from . import mqtt_control
 from .ack_tracker import KINDS, CommandTracker
+from .hub_state import StopWatch, parse_state
 from .const import (
     CMD_AUTO,
     CONF_BASE_TOPIC,
     CONF_MAX_CHARGE_W,
     CONF_MAX_DISCHARGE_W,
+    CONF_MEASUREMENT_WATCH,
     CONF_PREFIX,
     DEFAULT_BASE_TOPIC,
     DEFAULT_MAX_W,
+    DEFAULT_MEASUREMENT_WATCH,
+    DOMAIN,
+    ISSUE_MEASUREMENT,
     DEFAULT_PREFIX,
     MODE_IDLE,
     MODE_SELF_CONSUMPTION,
@@ -60,6 +65,10 @@ class FerroampControlRuntime:
     tracker: CommandTracker = field(default_factory=CommandTracker)
     # Entities that want to know when the tracker changed.
     _listeners: list = field(default_factory=list)
+    # The hub's own state off its ehub messages (hub_state.py): measurement
+    # mode, and whether the owner wants a Repairs issue for it.
+    hub: StopWatch = field(default_factory=StopWatch)
+    measurement_watch: bool = DEFAULT_MEASUREMENT_WATCH
 
     @classmethod
     def from_entry(cls, hass: HomeAssistant, entry: ConfigEntry) -> "FerroampControlRuntime":
@@ -71,6 +80,7 @@ class FerroampControlRuntime:
             base_topic=data.get(CONF_BASE_TOPIC, DEFAULT_BASE_TOPIC),
             max_charge_w=float(data.get(CONF_MAX_CHARGE_W, DEFAULT_MAX_W)),
             max_discharge_w=float(data.get(CONF_MAX_DISCHARGE_W, DEFAULT_MAX_W)),
+            measurement_watch=bool(data.get(CONF_MEASUREMENT_WATCH, DEFAULT_MEASUREMENT_WATCH)),
         )
 
     async def async_apply(self) -> None:
@@ -247,6 +257,34 @@ class FerroampControlRuntime:
             _LOGGER.debug("Ferroamp hub %s ack: %s", kind,
                           (self.tracker.last_ack or {}).get("msg"))
         self._notify()
+
+    def handle_ehub(self, payload, now) -> None:
+        """One ehub message (every second): the listeners hear of it only when
+        the measurement mode reading or its issue changed."""
+        if self.hub.observe(parse_state(payload), now):
+            self._mind_issue()
+            self._notify()
+
+    @property
+    def issue_id(self) -> str:
+        return f"{ISSUE_MEASUREMENT}_{self.entry_id}"
+
+    def _mind_issue(self) -> None:
+        """The Repairs issue while the hub has stood in measurement mode the
+        grace time and the owner turned it on; gone otherwise."""
+        try:
+            from homeassistant.helpers import issue_registry as ir
+            from homeassistant.util import dt as dt_util
+        except ImportError:  # the pure tests
+            return
+        if self.hub.raised and self.measurement_watch:
+            ir.async_create_issue(
+                self.hass, DOMAIN, self.issue_id, is_fixable=False, is_persistent=False,
+                severity=ir.IssueSeverity.ERROR, translation_key=ISSUE_MEASUREMENT,
+                translation_placeholders={"since": dt_util.as_local(self.hub.since).strftime(
+                    "%Y-%m-%d %H:%M")})
+        else:
+            ir.async_delete_issue(self.hass, DOMAIN, self.issue_id)
 
     def add_listener(self, cb) -> "callable":
         self._listeners.append(cb)

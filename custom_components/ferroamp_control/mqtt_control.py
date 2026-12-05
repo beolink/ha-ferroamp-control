@@ -57,6 +57,11 @@ def request_topic(base_topic: str) -> str:
     return f"{base_topic.rstrip('/')}/control/request"
 
 
+def ehub_topic(base_topic: str) -> str:
+    """The hub's own data, every second (its ``state`` tells measurement mode)."""
+    return f"{base_topic.rstrip('/')}/data/ehub"
+
+
 def answer_topics(base_topic: str) -> dict[str, str]:
     """The two topics the hub answers a request on, by kind (see
     ack_tracker): ``response`` is the receipt, ``result`` the outcome."""
